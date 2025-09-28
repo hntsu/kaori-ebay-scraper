@@ -5,19 +5,22 @@ import datetime
 
 app = Flask(__name__)
 
-EBAY_APP_ID = "kaoritsu-ebagas-SBX-688b4274b-17e05236"  # Sandbox App ID
+EBAY_APP_ID = "kaoritsu-ebagas-PRD-9512bffba-ac1de83b"  # Sandbox App ID
 
 @app.route('/scrape', methods=['GET'])
 def scrape_rivals():
     try:
         api = Finding(appid=EBAY_APP_ID, config_file=None, siteid="EBAY-US")
         response = api.execute('findItemsAdvanced', {
-            'keywords': 'seller:ask japan',  # Sandbox用にテストキーワードを調整（例: 'test item'）
+            'keywords': 'seller:ask japan',  # テストセラー
             'sortOrder': 'StartTimeNewest',
             'paginationInput': {'entriesPerPage': 10}
         })
+        # エラー処理: responseが正常かチェック
+        if response.reply.ack != 'Success':
+            return jsonify({"status": "error", "message": "eBay API error: " + str(response.reply.errorMessage)}), 500
         if not hasattr(response.reply, 'searchResult') or not response.reply.searchResult.item:
-            return jsonify({"status": "error", "message": "No items found in Sandbox"}), 200
+            return jsonify({"status": "success", "items": [], "message": "No items found"}), 200
         items = [{"title": item.title, "price": item.sellingStatus.currentPrice.value, "url": item.viewItemURL}
                  for item in response.reply.searchResult.item]
         return jsonify({"status": "success", "items": items}), 200
@@ -27,6 +30,7 @@ def scrape_rivals():
 @app.route('/ebay/notifications', methods=['GET', 'POST'])
 def handle_notifications():
     if request.method == 'GET':
+        # eBayの検証トークン（challenge_code）を取得
         token = request.args.get('challenge_code')
         if token:
             return token, 200
