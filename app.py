@@ -5,7 +5,7 @@ import datetime
 
 app = Flask(__name__)
 
-EBAY_APP_ID = "kaoritsu-ebagas-SBX-688b4274b-17e05236"  # Sandbox App ID
+EBAY_APP_ID = "kaoritsu-ebagas-PRD-9512bffba-ac1de83b"  # Sandbox App ID
 
 @app.route('/scrape', methods=['GET'])
 def scrape_rivals():
